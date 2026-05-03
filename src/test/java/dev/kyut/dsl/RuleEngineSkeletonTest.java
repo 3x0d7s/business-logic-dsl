@@ -45,13 +45,14 @@ class RuleEngineSkeletonTest {
     @Test
     void parsesAndExecutesRuleFromTextDsl() {
         AtomicBoolean executed = new AtomicBoolean(false);
-        BeanResolver resolver = beanName -> new TestActions(executed);
+        TestActions actions = new TestActions(executed);
+        BeanResolver resolver = beanName -> actions;
         RuleSetLoader loader = new DefaultRuleSetLoader(new AntlrRuleSetParser(), new RuleSetCompiler(resolver));
 
         String dsl = """
                 rule DiscountRule
                 when #amount > 1000
-                then testActions.markExecuted()
+                then testActions.markExecutedWithAmount(#amount)
                 """;
         RuleSet rules = loader.load(dsl);
 
@@ -61,16 +62,23 @@ class RuleEngineSkeletonTest {
         engine.execute(new RuleContext().put("amount", 1500));
 
         assertTrue(executed.get());
+        assertEquals(1500, actions.lastAmount.intValue());
     }
 
     public static class TestActions {
         private final AtomicBoolean marker;
+        private Number lastAmount;
 
         public TestActions(AtomicBoolean marker) {
             this.marker = marker;
         }
 
         public void markExecuted() {
+            marker.set(true);
+        }
+
+        public void markExecutedWithAmount(Number amount) {
+            lastAmount = amount;
             marker.set(true);
         }
     }
