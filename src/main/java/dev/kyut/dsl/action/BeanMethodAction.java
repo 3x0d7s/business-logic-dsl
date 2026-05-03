@@ -28,8 +28,9 @@ public class BeanMethodAction implements Action {
     public void execute(RuleContext context) {
         Object bean = beanResolver.resolve(beanName);
         Method method = findMethod(bean.getClass(), methodName, args.length);
+        Object[] resolvedArgs = resolveArguments(context);
         try {
-            method.invoke(bean, args);
+            method.invoke(bean, resolvedArgs);
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("Failed to invoke %s.%s".formatted(beanName, methodName), e);
         }
@@ -44,5 +45,15 @@ public class BeanMethodAction implements Action {
                         "Method '%s' with %d args not found on bean type %s"
                                 .formatted(name, argCount, beanType.getName())
                 ));
+    }
+
+    private Object[] resolveArguments(RuleContext context) {
+        Object[] resolved = Arrays.copyOf(args, args.length);
+        for (int i = 0; i < resolved.length; i++) {
+            if (resolved[i] instanceof ContextValueRef ref) {
+                resolved[i] = context.get(ref.key());
+            }
+        }
+        return resolved;
     }
 }
