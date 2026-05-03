@@ -24,6 +24,7 @@ argument
     : STRING
     | NUMBER
     | BOOLEAN
+    | HASH IDENTIFIER
     | IDENTIFIER
     ;
 

@@ -2,6 +2,7 @@ package dev.kyut.dsl.parser;
 
 import dev.kyut.dsl.action.BeanMethodAction;
 import dev.kyut.dsl.action.BeanResolver;
+import dev.kyut.dsl.action.ContextValueRef;
 import dev.kyut.dsl.ast.ActionNode;
 import dev.kyut.dsl.ast.RuleNode;
 import dev.kyut.dsl.ast.RuleSetNode;
@@ -39,6 +40,9 @@ public class RuleSetCompiler {
     }
 
     private Object coerceLiteral(String value) {
+        if (value.startsWith("#") && value.length() > 1) {
+            return new ContextValueRef(value.substring(1));
+        }
         if ("true".equalsIgnoreCase(value)) {
             return true;
         }
