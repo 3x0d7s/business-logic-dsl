@@ -3,6 +3,7 @@ package dev.kyut.dsl.loader;
 import dev.kyut.dsl.core.RuleSet;
 import dev.kyut.dsl.registry.RuleRegistry;
 
+import java.nio.file.Path;
 import java.util.Objects;
 
 public class RuleSetManager {
@@ -16,6 +17,18 @@ public class RuleSetManager {
 
     public RuleSet loadAndReplace(String source) {
         RuleSet ruleSet = loader.load(source);
+        registry.replace(ruleSet);
+        return ruleSet;
+    }
+
+    public RuleSet loadAndReplaceFromClasspath(String classpathLocation) {
+        RuleSet ruleSet = loader.loadFromClasspath(classpathLocation);
+        registry.replace(ruleSet);
+        return ruleSet;
+    }
+
+    public RuleSet loadAndReplaceFromFile(Path path) {
+        RuleSet ruleSet = loader.loadFromFile(path);
         registry.replace(ruleSet);
         return ruleSet;
     }
