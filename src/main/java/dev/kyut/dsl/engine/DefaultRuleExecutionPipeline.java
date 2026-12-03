@@ -7,6 +7,7 @@ import dev.kyut.dsl.engine.step.ContextValidationStep;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Chain of responsibility executed for every rule. Error isolation is added by {@link RuleEngine}. */
 public class DefaultRuleExecutionPipeline {
     private final List<RuleExecutionStep> steps;
 
@@ -20,6 +21,10 @@ public class DefaultRuleExecutionPipeline {
 
     public DefaultRuleExecutionPipeline(List<RuleExecutionStep> steps) {
         this.steps = List.copyOf(steps);
+    }
+
+    public List<RuleExecutionStep> steps() {
+        return steps;
     }
 
     public RuleExecutionResult execute(RuleExecutionRequest request) {

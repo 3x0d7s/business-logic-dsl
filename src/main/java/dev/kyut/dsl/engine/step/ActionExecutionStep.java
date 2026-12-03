@@ -11,6 +11,10 @@ public class ActionExecutionStep implements RuleExecutionStep {
     public RuleExecutionResult handle(RuleExecutionRequest request, RuleExecutionChain chain) {
         int executed = 0;
         for (Action action : request.rule().actions()) {
+            // in a dry run only context-local decisions (set #x = ...) are applied
+            if (request.dryRun() && !(action instanceof dev.kyut.dsl.action.PureAction)) {
+                continue;
+            }
             action.execute(request.context());
             executed++;
         }

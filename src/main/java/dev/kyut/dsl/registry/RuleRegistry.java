@@ -13,4 +13,9 @@ public interface RuleRegistry {
     }
 
     void replace(RuleSet ruleSet);
+
+    /** Replace and remember where the rule set came from (file, classpath, REST, ...). */
+    default void replace(RuleSet ruleSet, String source, String origin) {
+        replace(ruleSet);
+    }
 }
